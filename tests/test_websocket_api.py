@@ -99,6 +99,44 @@ async def test_list_statistics(hass: HomeAssistant, hass_ws_client: WebSocketGen
     }
 
 
+async def test_entity_name_and_end(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
+    """Entity statistics use the entity's name; days end at the chosen end."""
+    await _setup(hass)
+    hass.states.async_set("sensor.energy", "3", {"friendly_name": "Stromzähler"})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {
+            "type": "stats_porter/preview",
+            **FIELDS,
+            "statistic_ids": ["sensor.energy"],
+            "start": "2026-11-30T00:00:00",
+            "end": "2026-12-01T00:00:00",
+            "period": "day",
+        }
+    )
+    response = await client.receive_json()
+    assert response["result"]["headers"] == ["start", "end", "Stromzähler (kWh)"]
+    # The values start at 1 December; the day that begins at the end is left out.
+    assert response["result"]["rows"] == []
+
+    await client.send_json_auto_id(
+        {
+            "type": "stats_porter/preview",
+            **FIELDS,
+            "statistic_ids": ["sensor.energy"],
+            "start": "2026-12-01T00:00:00",
+            "end": "2026-12-02T00:00:00",
+            "period": "day",
+        }
+    )
+    response = await client.receive_json()
+    assert [row[0] for row in response["result"]["rows"]] == ["2026-12-01T00:00:00+01:00"]
+
+    await client.send_json_auto_id({"type": "stats_porter/statistics"})
+    names = {i["statistic_id"]: i["name"] for i in (await client.receive_json())["result"]}
+    assert names["sensor.energy"] == "Stromzähler"
+
+
 async def test_preview(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
     """The preview shows the table head and the number of rows."""
     await _setup(hass)
