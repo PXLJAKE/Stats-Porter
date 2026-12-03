@@ -198,3 +198,12 @@ def test_column_letters() -> None:
 def test_local_time_conversion() -> None:
     """Timestamps are shown in the Home Assistant time zone."""
     assert export._local(0, UTC) == datetime(1970, 1, 1, tzinfo=UTC)
+
+
+def test_float_noise_is_removed() -> None:
+    """Sums added up in floats are shown as people expect."""
+    stat = export.Statistic("sensor.e", "E", "kWh", has_sum=True)
+    start = datetime(2026, 12, 1, tzinfo=UTC).timestamp()
+    data = {"sensor.e": [{"start": start, "end": start + 3600, "change": 172.7999999999738}]}
+    table = export.build_table([stat], data, "wide", UTC)
+    assert table.rows[0][2] == 172.8

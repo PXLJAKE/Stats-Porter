@@ -168,6 +168,14 @@ def build_table(
     return _wide_table(statistics, data, time_zone)
 
 
+_LONG_VALUES = ("mean", "min", "max", "change", "state", "sum")
+
+
+def _clean(value: Any) -> Any:
+    """Drop float noise such as 172.7999999999738 (sums are added up in floats)."""
+    return round(value, 9) if isinstance(value, float) else value
+
+
 def _local(timestamp: float, time_zone: tzinfo) -> datetime:
     return datetime.fromtimestamp(timestamp, UTC).astimezone(time_zone)
 
@@ -180,7 +188,7 @@ def _long_table(
     rows: list[list[Any]] = []
     for stat in statistics:
         for row in data.get(stat.statistic_id, ()):
-            values = [row.get(key) for key in ("mean", "min", "max", "change", "state", "sum")]
+            values = [_clean(row.get(key)) for key in _LONG_VALUES]
             rows.append(
                 [
                     stat.statistic_id,
@@ -222,7 +230,7 @@ def _wide_table(
                     raise ExportTooLarge(len(by_start) + 1)
                 line = by_start[start] = [None] * len(statistics)
                 ends[start] = row["end"]
-            line[index] = row.get(key)
+            line[index] = _clean(row.get(key))
     headers = ["start", "end", *(column_title(stat) for stat in statistics)]
     rows = [
         [_local(start, time_zone), _local(ends[start], time_zone), *by_start[start]]

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0-beta.1 – import
+
+### Added
+
+- **Import tab**: drop a CSV or Excel file on the page. Stats Porter recognises its own export, the format of the "Import Statistics" integration (klausj1) and simple files with a date column and a value column, with German or English numbers and dates.
+- Choose where the values go (an existing statistic or a new one like `stats_porter:old_meter`) and what the numbers mean: measurements, meter readings, consumption per row or exact values. Meter readings and consumption are turned into the running total the energy dashboard needs, continuing from the hour before.
+- A check before anything is written, explained in plain words: unreadable lines, wrong unit or kind, values from the last two hours, hours that get replaced, meter resets, gaps. Errors block the import, warnings and notes only inform.
+- Before/after chart of the consumption per hour (or the value per hour for measurements).
+- Later hours of a meter are shifted automatically, so there is no jump in the energy dashboard where the import ends.
+- Automatic backup before every import (folder `stats_porter/backups`, the newest 30 are kept) and **Undo** with one click (needs Home Assistant 2026.11).
+
+### Fixed
+
+- Exported values no longer show float noise like 172.7999999999738.
+
 ## 0.1.0-beta.2 – names and time ranges
 
 ### Fixed
