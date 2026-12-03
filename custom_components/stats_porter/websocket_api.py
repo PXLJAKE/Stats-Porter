@@ -27,6 +27,7 @@ from .export import (
     ExportTooLarge,
     async_export,
     async_table,
+    entity_names,
     preset_range,
 )
 
@@ -97,15 +98,17 @@ async def ws_statistics(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """List every statistic with name, unit and kind (meter or measurement)."""
+    items = await async_list_statistic_ids(hass)
+    names = entity_names(hass, (item["statistic_id"] for item in items))
     result = [
         {
             "statistic_id": item["statistic_id"],
-            "name": item.get("name"),
+            "name": names.get(item["statistic_id"]) or item.get("name"),
             "unit": item.get("statistics_unit_of_measurement"),
             "has_sum": bool(item.get("has_sum")),
             "source": item.get("source"),
         }
-        for item in await async_list_statistic_ids(hass)
+        for item in items
     ]
     result.sort(key=lambda item: (item["name"] or item["statistic_id"]).casefold())
     connection.send_result(msg["id"], result)

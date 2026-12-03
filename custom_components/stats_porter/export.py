@@ -123,9 +123,15 @@ def _add_months(day: datetime, months: int) -> datetime:
 
 
 def statistics_from_metadata(
-    statistic_ids: Sequence[str], metadata: Mapping[str, tuple[int, Mapping[str, Any]]]
+    statistic_ids: Sequence[str],
+    metadata: Mapping[str, tuple[int, Mapping[str, Any]]],
+    names: Mapping[str, str] | None = None,
 ) -> list[Statistic]:
-    """Keep the chosen order and skip ids the database does not know."""
+    """Keep the chosen order and skip ids the database does not know.
+
+    Statistics of entities have no name of their own in the database; their
+    name is the entity's current name (``names``), which wins.
+    """
     result = []
     for statistic_id in statistic_ids:
         if statistic_id not in metadata:
@@ -134,7 +140,7 @@ def statistics_from_metadata(
         result.append(
             Statistic(
                 statistic_id=statistic_id,
-                name=meta.get("name") or statistic_id,
+                name=(names or {}).get(statistic_id) or meta.get("name") or statistic_id,
                 unit=meta.get("unit_of_measurement"),
                 has_sum=bool(meta.get("has_sum")),
             )
@@ -398,10 +404,22 @@ class ExportFile:
     rows: int
 
 
-def _fetch_and_build(hass: HomeAssistant, request: ExportRequest) -> Table:
+def entity_names(hass: HomeAssistant, statistic_ids: Iterable[str]) -> dict[str, str]:
+    """The names Home Assistant shows for the entities behind the statistics."""
+    return {
+        statistic_id: state.name
+        for statistic_id in statistic_ids
+        if (state := hass.states.get(statistic_id)) is not None
+    }
+
+
+def _fetch_and_build(
+    hass: HomeAssistant, request: ExportRequest, names: Mapping[str, str]
+) -> Table:
     """Read the database and build the table (runs in the recorder's thread pool)."""
     metadata = get_metadata(hass, statistic_ids=set(request.statistic_ids))
-    statistics = statistics_from_metadata(request.statistic_ids, metadata)
+    statistics = statistics_from_metadata(request.statistic_ids, metadata, names)
+    end = dt_util.as_utc(request.end).timestamp()
     data = statistics_during_period(
         hass,
         dt_util.as_utc(request.start),
@@ -411,6 +429,9 @@ def _fetch_and_build(hass: HomeAssistant, request: ExportRequest) -> Table:
         None,
         _TYPES,  # type: ignore[arg-type]
     )
+    # For days, weeks and months the database also returns the period that
+    # starts exactly at the end. It is not part of the chosen range.
+    data = {key: [row for row in rows if row["start"] < end] for key, rows in data.items()}
     return build_table(statistics, data, request.layout, dt_util.get_default_time_zone())
 
 
@@ -438,13 +459,16 @@ def _render(request: ExportRequest, table: Table) -> ExportFile:
 
 async def async_table(hass: HomeAssistant, request: ExportRequest) -> Table:
     """Read the statistics without blocking Home Assistant."""
-    return await get_instance(hass).async_add_executor_job(_fetch_and_build, hass, request)
+    names = entity_names(hass, request.statistic_ids)
+    return await get_instance(hass).async_add_executor_job(_fetch_and_build, hass, request, names)
 
 
 async def async_export(hass: HomeAssistant, request: ExportRequest) -> ExportFile:
     """Read the statistics and build the file without blocking Home Assistant."""
 
+    names = entity_names(hass, request.statistic_ids)
+
     def _job() -> ExportFile:
-        return _render(request, _fetch_and_build(hass, request))
+        return _render(request, _fetch_and_build(hass, request, names))
 
     return await get_instance(hass).async_add_executor_job(_job)

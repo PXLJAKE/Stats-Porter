@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.2 – names and time ranges
+
+### Fixed
+
+- Sensors are shown and exported with the name you see in Home Assistant instead of their entity ID.
+- Daily, weekly and monthly exports no longer contain an extra period that starts exactly at the end of the chosen range (e.g. today in "Last 7 days").
+
 ## 0.1.0-beta.1 – export
 
 First test version.
