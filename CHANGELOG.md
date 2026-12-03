@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0-beta.1 – fix
+
+### Added
+
+- **Fix tab**: pick a statistic and a day and see every hour, with missing hours marked.
+  - **Replace a value**: give an hour a new consumption (meters) or a new value (measurements). For meters the hours after it keep their consumption; their running total moves along.
+  - **Fill a gap**: missing hours of a meter share the consumption that arrived all at once after the gap; measurements get a straight line between the neighbours.
+  - **Delete a time range** (needs Home Assistant 2026.11).
+- Every change is shown in plain words before it is done, and saved in a backup first. Backups of imports and fixes share one list with **Undo**.
+
 ## 0.2.0-beta.1 – import
 
 ### Added

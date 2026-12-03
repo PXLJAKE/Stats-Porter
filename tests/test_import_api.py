@@ -269,7 +269,7 @@ async def test_backups_are_limited(hass: HomeAssistant, monkeypatch: pytest.Monk
     folder.mkdir(parents=True)
     for name in ("2020-01-01_a.json", "2020-01-02_b.json"):
         (folder / name).write_text("{}")
-    name = await hass.async_add_executor_job(import_api._write_backup, hass, [], "x y.csv")
+    name = await hass.async_add_executor_job(import_api.write_backup, hass, [], "x y.csv")
     assert name.endswith("_x_y.json")
     assert sorted(p.name for p in folder.iterdir()) == ["2020-01-02_b.json", name]
 

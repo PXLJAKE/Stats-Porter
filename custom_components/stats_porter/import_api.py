@@ -293,20 +293,20 @@ def _metadata_for(
     }
 
 
-def _backup_rows(
-    hass: HomeAssistant, plan: Plan
+def backup_rows(
+    hass: HomeAssistant, statistic_id: str, first: datetime, last: datetime
 ) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
-    assert plan.first is not None and plan.last is not None
-    metadata = get_metadata(hass, statistic_ids={plan.statistic_id}).get(plan.statistic_id)
+    """Metadata and the hours [first, last] as they are now (recorder thread pool)."""
+    metadata = get_metadata(hass, statistic_ids={statistic_id}).get(statistic_id)
     rows = statistics_during_period(
         hass,
-        plan.first,
-        plan.last + timedelta(hours=1),
-        {plan.statistic_id},
+        first,
+        last + timedelta(hours=1),
+        {statistic_id},
         "hour",
         None,
         {"sum", "state", "mean", "min", "max"},
-    ).get(plan.statistic_id, [])
+    ).get(statistic_id, [])
     keep = ("sum", "state", "mean", "min", "max")
     return (
         dict(metadata[1]) if metadata else None,
@@ -322,7 +322,8 @@ def _backup_folder(hass: HomeAssistant) -> Path:
     return Path(hass.config.path(EXPORT_FOLDER, BACKUP_FOLDER))
 
 
-def _write_backup(hass: HomeAssistant, entries: list[dict[str, Any]], file_name: str) -> str:
+def write_backup(hass: HomeAssistant, entries: list[dict[str, Any]], file_name: str) -> str:
+    """Save the hours before a change; keep only the newest backups."""
     folder = _backup_folder(hass)
     folder.mkdir(parents=True, exist_ok=True)
     stamp = dt_util.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -345,7 +346,8 @@ def _write_backup(hass: HomeAssistant, entries: list[dict[str, Any]], file_name:
     return name
 
 
-def _write(hass: HomeAssistant, metadata: dict[str, Any], rows: list[dict[str, Any]]) -> None:
+def write_rows(hass: HomeAssistant, metadata: dict[str, Any], rows: list[dict[str, Any]]) -> None:
+    """Queue rows for writing; entity statistics and external ones use different calls."""
     if valid_entity_id(metadata["statistic_id"]):
         async_import_statistics(hass, metadata, rows)  # type: ignore[arg-type]
     else:
@@ -374,7 +376,10 @@ async def ws_apply(
     instance = get_instance(hass)
     entries = []
     for plan in plans:
-        meta, old_rows = await instance.async_add_executor_job(_backup_rows, hass, plan)
+        assert plan.first is not None and plan.last is not None
+        meta, old_rows = await instance.async_add_executor_job(
+            backup_rows, hass, plan.statistic_id, plan.first, plan.last
+        )
         entries.append(
             {
                 "statistic_id": plan.statistic_id,
@@ -386,13 +391,13 @@ async def ws_apply(
                 "rows": old_rows,
             }
         )
-    backup = await hass.async_add_executor_job(_write_backup, hass, entries, upload.name)
+    backup = await hass.async_add_executor_job(write_backup, hass, entries, upload.name)
 
     written = 0
     for plan, entry in zip(plans, entries, strict=True):
         meta = entry["metadata"]
         metadata = _metadata_for(plan, meta, plan.name or plan.statistic_id, plan.unit)
-        _write(hass, metadata, [dict(row) for row in plan.rows])
+        write_rows(hass, metadata, [dict(row) for row in plan.rows])
         if plan.adjustment and plan.last is not None:
             instance.async_adjust_statistics(
                 plan.statistic_id,
@@ -495,7 +500,7 @@ async def ws_undo(
             rows = [{**row, "start": datetime.fromisoformat(row["start"])} for row in entry["rows"]]
             meta = dict(entry["metadata"])
             meta.pop("has_mean", None)
-            _write(hass, meta, rows)
+            write_rows(hass, meta, rows)
         if entry.get("adjustment"):
             meta = entry["metadata"] or {}
             instance.async_adjust_statistics(

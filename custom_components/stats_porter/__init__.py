@@ -6,7 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
-from . import import_api, panel, services, websocket_api
+from . import fix, import_api, panel, services, websocket_api
 from .const import CONF_SIDEBAR, DEFAULT_SIDEBAR, DOMAIN
 
 _WS_REGISTERED = f"{DOMAIN}_ws_registered"
@@ -28,6 +28,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # are registered once per Home Assistant start.
         websocket_api.async_register(hass)
         import_api.async_register(hass)
+        fix.async_register(hass)
         hass.data[_WS_REGISTERED] = True
     services.async_register(hass)
     entry.async_on_unload(lambda: services.async_unregister(hass))
