@@ -1,0 +1,73 @@
+export:
+  fields:
+    statistic_ids:
+      required: true
+      selector:
+        statistic:
+          multiple: true
+    preset:
+      selector:
+        select:
+          translation_key: preset
+          options:
+            - today
+            - yesterday
+            - last_7_days
+            - this_month
+            - last_month
+            - this_year
+            - last_year
+    start:
+      selector:
+        datetime:
+    end:
+      selector:
+        datetime:
+    period:
+      default: hour
+      selector:
+        select:
+          translation_key: period
+          options:
+            - 5minute
+            - hour
+            - day
+            - week
+            - month
+    layout:
+      default: wide
+      selector:
+        select:
+          translation_key: layout
+          options:
+            - wide
+            - long
+    format:
+      default: csv
+      selector:
+        select:
+          translation_key: format
+          options:
+            - csv
+            - xlsx
+    delimiter:
+      default: ";"
+      selector:
+        select:
+          options:
+            - label: "; (Excel DE)"
+              value: ";"
+            - label: ", (Excel EN)"
+              value: ","
+    decimal:
+      default: ","
+      selector:
+        select:
+          options:
+            - label: "1,5"
+              value: ","
+            - label: "1.5"
+              value: "."
+    filename:
+      selector:
+        text:

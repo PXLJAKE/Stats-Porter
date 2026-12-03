@@ -28,5 +28,95 @@
         }
       }
     }
+  },
+  "services": {
+    "export": {
+      "name": "Statistiken exportieren",
+      "description": "Schreibt Langzeitstatistiken als CSV- oder Excel-Datei in den Ordner stats_porter in deinem Home-Assistant-Konfigurationsordner, z. B. jeden Monatsersten für den letzten Monat.",
+      "fields": {
+        "statistic_ids": {
+          "name": "Statistiken",
+          "description": "Welche Sensoren oder Statistiken exportiert werden."
+        },
+        "preset": {
+          "name": "Zeitraum",
+          "description": "Ein fester Zeitraum wie „Letzter Monat“. Leer lassen, um Start und Ende zu verwenden."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Wird nur ohne Zeitraum verwendet."
+        },
+        "end": {
+          "name": "Ende",
+          "description": "Wird nur ohne Zeitraum verwendet. Nicht mehr enthalten."
+        },
+        "period": {
+          "name": "Auflösung",
+          "description": "Ein Wert pro 5 Minuten, Stunde, Tag, Woche oder Monat. 5-Minuten-Werte gibt es nur für die letzten 10 Tage."
+        },
+        "layout": {
+          "name": "Aufbau",
+          "description": "Eine Spalte pro Sensor ist in Excel am einfachsten. Eine Zeile pro Wert enthält alle Details und lässt sich wieder importieren."
+        },
+        "format": {
+          "name": "Dateityp",
+          "description": "CSV öffnet überall, XLSX ist eine Excel-Arbeitsmappe."
+        },
+        "delimiter": {
+          "name": "CSV-Trennzeichen",
+          "description": "Deutsches Excel erwartet ein Semikolon."
+        },
+        "decimal": {
+          "name": "Dezimaltrennzeichen",
+          "description": "Deutsches Excel erwartet ein Komma."
+        },
+        "filename": {
+          "name": "Dateiname",
+          "description": "Optional. Ohne Namen steht der Zeitraum im Dateinamen."
+        }
+      }
+    }
+  },
+  "selector": {
+    "preset": {
+      "options": {
+        "today": "Heute",
+        "yesterday": "Gestern",
+        "last_7_days": "Letzte 7 Tage",
+        "this_month": "Dieser Monat",
+        "last_month": "Letzter Monat",
+        "this_year": "Dieses Jahr",
+        "last_year": "Letztes Jahr"
+      }
+    },
+    "period": {
+      "options": {
+        "5minute": "5 Minuten",
+        "hour": "Stunde",
+        "day": "Tag",
+        "week": "Woche",
+        "month": "Monat"
+      }
+    },
+    "layout": {
+      "options": {
+        "wide": "Eine Spalte pro Sensor (für Excel)",
+        "long": "Eine Zeile pro Wert (genau, wieder importierbar)"
+      }
+    },
+    "format": {
+      "options": {
+        "csv": "CSV",
+        "xlsx": "Excel (XLSX)"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_range": {
+      "message": "Wähle einen Zeitraum oder einen Start, der vor dem Ende liegt."
+    },
+    "too_large": {
+      "message": "Der Export hätte {rows} Zeilen. Wähle eine gröbere Auflösung (z. B. Tag statt Stunde) oder einen kürzeren Zeitraum."
+    }
   }
 }
