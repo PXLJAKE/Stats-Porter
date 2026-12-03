@@ -1,0 +1,22 @@
+{
+  "domain": "stats_porter",
+  "name": "Stats Porter",
+  "codeowners": [
+    "@PXLJAKE"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "recorder",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/PXLJAKE/Stats-Porter",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/PXLJAKE/Stats-Porter/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.0.0"
+}

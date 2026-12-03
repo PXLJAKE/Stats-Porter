@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stats Porter einrichten",
+        "description": "Stats Porter exportiert, importiert und korrigiert die Langzeitstatistiken, die Home Assistant für Energie, Temperaturen und andere Messwerte speichert. Es gibt nichts einzustellen: Nach diesem Schritt findest du Stats Porter in der Seitenleiste (nur für Administratoren). Im Hintergrund läuft nichts.",
+        "data": {
+          "show_in_sidebar": "Stats Porter in der Seitenleiste zeigen"
+        },
+        "data_description": {
+          "show_in_sidebar": "Aus: Die Seite funktioniert weiter unter /stats-porter, sie steht nur nicht in der Liste."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Stats Porter ist schon eingerichtet. Die Einstellungen änderst du unter Konfigurieren."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen von Stats Porter",
+        "data": {
+          "show_in_sidebar": "Stats Porter in der Seitenleiste zeigen"
+        },
+        "data_description": {
+          "show_in_sidebar": "Aus: Die Seite funktioniert weiter unter /stats-porter, sie steht nur nicht in der Liste."
+        }
+      }
+    }
+  }
+}
