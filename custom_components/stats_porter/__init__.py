@@ -6,8 +6,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
-from . import panel
-from .const import CONF_SIDEBAR, DEFAULT_SIDEBAR
+from . import panel, services, websocket_api
+from .const import CONF_SIDEBAR, DEFAULT_SIDEBAR, DOMAIN
+
+_WS_REGISTERED = f"{DOMAIN}_ws_registered"
 
 
 def show_in_sidebar(entry: ConfigEntry) -> bool:
@@ -21,6 +23,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     Nothing runs in the background: no polling, no timers, no entities.
     Work only happens while somebody uses the page or calls an action.
     """
+    if not hass.data.get(_WS_REGISTERED):
+        # Commands and the download address cannot be removed again, so they
+        # are registered once per Home Assistant start.
+        websocket_api.async_register(hass)
+        hass.data[_WS_REGISTERED] = True
+    services.async_register(hass)
+    entry.async_on_unload(lambda: services.async_unregister(hass))
+
     integration = await async_get_integration(hass, entry.domain)
     await panel.async_register_panel(hass, str(integration.version), show_in_sidebar(entry))
     entry.async_on_unload(lambda: panel.async_remove_panel(hass))

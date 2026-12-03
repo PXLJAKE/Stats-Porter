@@ -28,5 +28,95 @@
         }
       }
     }
+  },
+  "services": {
+    "export": {
+      "name": "Export statistics",
+      "description": "Writes long-term statistics as a CSV or Excel file to the folder stats_porter in your Home Assistant config folder, e.g. every first of the month for last month.",
+      "fields": {
+        "statistic_ids": {
+          "name": "Statistics",
+          "description": "Which sensors or statistics to export."
+        },
+        "preset": {
+          "name": "Time range",
+          "description": "A named range such as last month. Leave empty to use start and end."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Only used without a time range."
+        },
+        "end": {
+          "name": "End",
+          "description": "Only used without a time range. Not included."
+        },
+        "period": {
+          "name": "Resolution",
+          "description": "One value per 5 minutes, hour, day, week or month. 5-minute values only exist for the last 10 days."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "One column per sensor is easiest in Excel. One row per value contains every detail and can be imported again."
+        },
+        "format": {
+          "name": "File type",
+          "description": "CSV opens everywhere, XLSX is an Excel workbook."
+        },
+        "delimiter": {
+          "name": "CSV separator",
+          "description": "German Excel expects a semicolon."
+        },
+        "decimal": {
+          "name": "Decimal separator",
+          "description": "German Excel expects a comma."
+        },
+        "filename": {
+          "name": "File name",
+          "description": "Optional. Without one the name contains the time range."
+        }
+      }
+    }
+  },
+  "selector": {
+    "preset": {
+      "options": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "last_7_days": "Last 7 days",
+        "this_month": "This month",
+        "last_month": "Last month",
+        "this_year": "This year",
+        "last_year": "Last year"
+      }
+    },
+    "period": {
+      "options": {
+        "5minute": "5 minutes",
+        "hour": "Hour",
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
+      }
+    },
+    "layout": {
+      "options": {
+        "wide": "One column per sensor (for Excel)",
+        "long": "One row per value (exact, can be imported)"
+      }
+    },
+    "format": {
+      "options": {
+        "csv": "CSV",
+        "xlsx": "Excel (XLSX)"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_range": {
+      "message": "Choose a time range, or a start that is before the end."
+    },
+    "too_large": {
+      "message": "The export would have {rows} rows. Choose a coarser resolution (e.g. day instead of hour) or a shorter time range."
+    }
   }
 }
