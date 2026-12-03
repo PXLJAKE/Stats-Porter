@@ -11,7 +11,6 @@ const TEXT = {
     tabExport: "Exportieren",
     tabImport: "Importieren",
     tabFix: "Korrigieren",
-    soonFix: "Korrigieren (Wert ersetzen, Lücke füllen, Zeitraum löschen) kommt in einer der nächsten Versionen.",
     whatTitle: "Was wird hier exportiert?",
     whatBody:
       "Home Assistant speichert für Sensoren mit Messwerten (z. B. Temperatur, Leistung, Zählerstände) dauerhaft einen Wert pro Stunde: die Langzeitstatistik. Daraus entstehen das Energie-Dashboard und die Statistik-Diagramme. Sie wird nie automatisch gelöscht. Hier holst du diese Werte als Datei heraus, z. B. für Excel oder als Sicherung.",
@@ -77,7 +76,6 @@ const TEXT = {
     tabExport: "Export",
     tabImport: "Import",
     tabFix: "Fix",
-    soonFix: "Fixing values (replace a value, fill a gap, delete a time range) is coming in one of the next versions.",
     whatTitle: "What is exported here?",
     whatBody:
       "For sensors with measurements (e.g. temperature, power, meter readings) Home Assistant permanently keeps one value per hour: the long-term statistics. The energy dashboard and statistics graphs are built from them. They are never deleted automatically. Here you get these values as a file, e.g. for Excel or as a backup.",
@@ -190,7 +188,7 @@ const IMPORT_TEXT = {
     cancel: "Abbrechen",
     blocked: "Behebe zuerst die rot markierten Punkte in der Datei und lade sie neu hoch.",
     imported: (n) => `Fertig: ${n} Stunden importiert. Die Sicherung findest du unten.`,
-    backupsTitle: "Sicherungen vor früheren Importen",
+    backupsTitle: "Sicherungen vor früheren Änderungen",
     backupsNone: "Noch keine Importe.",
     undo: "Rückgängig",
     undone: "zurückgeholt",
@@ -288,7 +286,7 @@ const IMPORT_TEXT = {
     cancel: "Cancel",
     blocked: "First fix the points marked red in the file and upload it again.",
     imported: (n) => `Done: ${n} hours imported. The backup is listed below.`,
-    backupsTitle: "Backups from earlier imports",
+    backupsTitle: "Backups from earlier changes",
     backupsNone: "No imports yet.",
     undo: "Undo",
     undone: "restored",
@@ -344,6 +342,99 @@ const IMPORT_TEXT = {
 };
 Object.assign(TEXT.de, IMPORT_TEXT.de);
 Object.assign(TEXT.en, IMPORT_TEXT.en);
+
+const FIX_TEXT = {
+  de: {
+    fixWhatTitle: "Was kann ich hier korrigieren?",
+    fixWhatBody:
+      "Manchmal stimmt eine Stunde nicht: ein Zähler hat nach einem Neustart einen riesigen Sprung gemeldet, ein Sensor war offline oder ein Wert ist schlicht falsch. Hier siehst du die Stunden eines Tages und kannst einen Wert ersetzen, eine Lücke auffüllen oder einen Zeitraum löschen. Vor jeder Änderung zeigt Stats Porter genau, was passiert, und legt eine Sicherung an, die du unten zurückholen kannst.",
+    fixStep1: "1. Welche Statistik und welcher Tag?",
+    fixLabels: { replace: "Wert ersetzt", fill: "Lücke gefüllt", delete: "Zeitraum gelöscht" },
+    day: "Tag",
+    show: "Anzeigen",
+    fixPick: "Wähle eine Statistik und einen Tag.",
+    time: "Uhrzeit",
+    consumption: "Verbrauch",
+    value: "Wert",
+    reading: "Zählerstand",
+    missing: "fehlt",
+    change: "Ändern",
+    fillGap: "Lücke füllen",
+    check: "Prüfen",
+    newValue: "Neuer Wert",
+    fixStep2: "Zeitraum löschen",
+    deleteHint:
+      "Löscht alle Stundenwerte im Zeitraum. Bei Zählern erscheint der Verbrauch dieser Stunden danach gesammelt in der ersten Stunde nach der Lücke. Soll er ganz weg, ersetze danach den Wert dieser Stunde.",
+    deleteButton: "Löschen prüfen",
+    confirmFix: "Ja, ändern",
+    fixDone: "Erledigt. Die Sicherung findest du unten.",
+    planReplace: (time, value, unit, meter) =>
+      `Die Stunde ${time} bekommt ${meter ? "den Verbrauch" : "den Wert"} ${value}${unit}.` +
+      (meter ? " Die Stunden danach behalten ihren Verbrauch, ihre laufende Summe rückt automatisch mit." : ""),
+    planFill: (n, first, last, meter) =>
+      `${n} fehlende Stunden von ${first} bis ${last} werden aufgefüllt` +
+      (meter
+        ? ". Der Verbrauch, der nach der Lücke auf einmal kam, wird gleichmäßig auf sie verteilt."
+        : " mit einer geraden Linie zwischen dem Wert davor und danach."),
+    planDelete: (n, first, last) => `${n} Stunden von ${first} bis ${last} werden gelöscht.`,
+    fixErrors: {
+      unknown_statistic: "Diese Statistik gibt es nicht.",
+      invalid_range: "Der Zeitraum passt nicht. Der Start muss vor dem Ende liegen, höchstens 31 Tage.",
+      missing_hour: "Diese Stunde hat keinen Wert. Nutze „Lücke füllen“.",
+      no_previous_hour: "Die Stunde davor fehlt, deshalb lässt sich der Verbrauch dieser Stunde nicht berechnen.",
+      no_value: "Gib zuerst einen neuen Wert ein.",
+      no_neighbours: "Vor oder nach der Lücke gibt es innerhalb einer Woche keinen Wert, an dem sich Stats Porter orientieren kann.",
+      nothing_to_do: "Hier gibt es nichts zu ändern.",
+      needs_2026_11: "Löschen braucht Home Assistant 2026.11 oder neuer.",
+    },
+  },
+  en: {
+    fixWhatTitle: "What can I fix here?",
+    fixWhatBody:
+      "Sometimes an hour is wrong: a meter reported a huge jump after a restart, a sensor was offline or a value is simply wrong. Here you see the hours of a day and can replace a value, fill a gap or delete a time range. Before every change Stats Porter shows exactly what happens and makes a backup that you can restore below.",
+    fixStep1: "1. Which statistic and which day?",
+    fixLabels: { replace: "Value replaced", fill: "Gap filled", delete: "Range deleted" },
+    day: "Day",
+    show: "Show",
+    fixPick: "Choose a statistic and a day.",
+    time: "Time",
+    consumption: "Consumption",
+    value: "Value",
+    reading: "Meter reading",
+    missing: "missing",
+    change: "Change",
+    fillGap: "Fill gap",
+    check: "Check",
+    newValue: "New value",
+    fixStep2: "Delete a time range",
+    deleteHint:
+      "Deletes all hourly values in the range. For meters the consumption of these hours then shows up at once in the first hour after the gap. To remove it completely, replace the value of that hour afterwards.",
+    deleteButton: "Check deletion",
+    confirmFix: "Yes, change it",
+    fixDone: "Done. The backup is listed below.",
+    planReplace: (time, value, unit, meter) =>
+      `The hour ${time} gets ${meter ? "the consumption" : "the value"} ${value}${unit}.` +
+      (meter ? " The hours after it keep their consumption, their running total moves along automatically." : ""),
+    planFill: (n, first, last, meter) =>
+      `${n} missing hours from ${first} to ${last} are filled` +
+      (meter
+        ? ". The consumption that came all at once after the gap is spread evenly over them."
+        : " with a straight line between the value before and after."),
+    planDelete: (n, first, last) => `${n} hours from ${first} to ${last} are deleted.`,
+    fixErrors: {
+      unknown_statistic: "This statistic does not exist.",
+      invalid_range: "The time range does not fit. The start has to be before the end, at most 31 days.",
+      missing_hour: "This hour has no value. Use “Fill gap”.",
+      no_previous_hour: "The hour before is missing, so the consumption of this hour can not be worked out.",
+      no_value: "Enter a new value first.",
+      no_neighbours: "There is no value within a week before or after the gap that Stats Porter can use.",
+      nothing_to_do: "There is nothing to change here.",
+      needs_2026_11: "Deleting needs Home Assistant 2026.11 or newer.",
+    },
+  },
+};
+Object.assign(TEXT.de, FIX_TEXT.de);
+Object.assign(TEXT.en, FIX_TEXT.en);
 
 const STORAGE_KEY = "stats-porter-export";
 const PRESETS = ["today", "yesterday", "last_7_days", "this_month", "last_month", "this_year", "last_year", "custom"];
@@ -401,6 +492,23 @@ class StatsPorterPanel extends HTMLElement {
     this._busy = false;
     this._imp = { result: null, target: "", valueColumn: null, kind: "", unit: "", busy: false, message: null, confirm: false };
     this._backups = null;
+    let fixStored = {};
+    try {
+      fixStored = JSON.parse(localStorage.getItem(`${STORAGE_KEY}-fix`) || "{}");
+    } catch (_err) {
+      fixStored = {};
+    }
+    this._fix = {
+      target: fixStored.target || "",
+      day: fixStored.day || localInput(new Date(Date.now() - 86400000)).slice(0, 10),
+      data: null,
+      busy: false,
+      message: null,
+      edit: null,
+      pending: null,
+      delStart: null,
+      delEnd: null,
+    };
   }
 
   set hass(hass) {
@@ -771,17 +879,24 @@ class StatsPorterPanel extends HTMLElement {
   }
 
   async _undo(name) {
-    const imp = this._imp;
-    imp.busy = true;
+    const box = this._state.tab === "fix" ? this._fix : this._imp;
+    box.busy = true;
+    box.pending = null;
     this._render();
     try {
       await this._hass.callWS({ type: "stats_porter/import/undo", name });
-      imp.message = { kind: "success", text: this._t("undoDone") };
+      box.message = { kind: "success", text: this._t("undoDone") };
     } catch (err) {
-      imp.message = { kind: "error", text: this._impError(err.code, err.message) };
+      box.message = { kind: "error", text: this._impError(err.code, err.message) };
     }
-    imp.busy = false;
+    box.busy = false;
     await this._loadBackups();
+    if (box === this._fix && this._fix.data) {
+      const message = box.message;
+      await this._loadHours();
+      box.message = message;
+      this._render();
+    }
   }
 
   _issueText(issue, unit) {
@@ -940,8 +1055,14 @@ class StatsPorterPanel extends HTMLElement {
       }
     }
 
+    return html + this._renderBackups();
+  }
+
+  _renderBackups() {
+    const t = (k) => this._t(k);
+    const busy = this._imp.busy || this._fix.busy;
     const backups = this._backups;
-    html += `<section class="card">
+    return `<section class="card">
       <h2>${t("backupsTitle")}</h2>
       ${
         backups === null
@@ -951,11 +1072,11 @@ class StatsPorterPanel extends HTMLElement {
                 .map(
                   (b) => `<li>
                     <span><strong>${esc(new Date(b.created).toLocaleString(this._lang(), { dateStyle: "short", timeStyle: "short" }))}</strong>
-                    · ${esc(b.file)}<br><small>${b.statistics.map(esc).join(", ")}</small></span>
+                    · ${esc(String(b.file || "").replace(/^(replace|fill|delete) /, (_m, a) => `${t("fixLabels")[a]}: `))}<br><small>${b.statistics.map(esc).join(", ")}</small></span>
                     ${
                       b.undone
                         ? `<span class="muted">${t("undone")}</span>`
-                        : `<button class="secondary" data-undo="${esc(b.name)}" ${imp.busy ? "disabled" : ""}>${t("undo")}</button>`
+                        : `<button class="secondary" data-undo="${esc(b.name)}" ${busy ? "disabled" : ""}>${t("undo")}</button>`
                     }
                   </li>`
                 )
@@ -963,7 +1084,6 @@ class StatsPorterPanel extends HTMLElement {
             : `<p class="muted">${t("backupsNone")}</p>`
       }
     </section>`;
-    return html;
   }
 
   _bindImport() {
@@ -1008,7 +1128,231 @@ class StatsPorterPanel extends HTMLElement {
       this._render();
     });
     on("apply", "click", () => this._apply());
-    root.querySelectorAll("[data-undo]").forEach((el) => el.addEventListener("click", () => this._undo(el.dataset.undo)));
+  }
+
+  // --- fix --------------------------------------------------------------------
+
+  _fixError(err) {
+    return this._t("fixErrors")[err?.code] || this._impError(err?.code, err?.message);
+  }
+
+  _dayRange() {
+    const day = this._fix.day;
+    const next = new Date(`${day}T12:00`);
+    next.setDate(next.getDate() + 1);
+    return { start: `${day}T00:00`, end: `${localInput(next).slice(0, 10)}T00:00` };
+  }
+
+  async _loadHours() {
+    const fix = this._fix;
+    fix.pending = null;
+    fix.edit = null;
+    if (!fix.target.trim() || !fix.day) {
+      fix.message = { kind: "error", text: this._t("fixPick") };
+      this._render();
+      return;
+    }
+    fix.busy = true;
+    fix.message = null;
+    this._render();
+    try {
+      fix.data = await this._hass.callWS({ type: "stats_porter/fix/hours", statistic_id: fix.target.trim(), ...this._dayRange() });
+    } catch (err) {
+      fix.data = null;
+      fix.message = { kind: "error", text: this._fixError(err) };
+    }
+    fix.busy = false;
+    this._render();
+  }
+
+  async _checkFix(msg) {
+    const fix = this._fix;
+    fix.busy = true;
+    fix.message = null;
+    this._render();
+    try {
+      const summary = await this._hass.callWS({ type: "stats_porter/fix/apply", statistic_id: fix.data.statistic_id, ...msg, dry_run: true });
+      fix.pending = { msg, summary };
+    } catch (err) {
+      fix.pending = null;
+      fix.message = { kind: "error", text: this._fixError(err) };
+    }
+    fix.busy = false;
+    this._render();
+  }
+
+  async _applyFix() {
+    const fix = this._fix;
+    fix.busy = true;
+    this._render();
+    try {
+      await this._hass.callWS({ type: "stats_porter/fix/apply", statistic_id: fix.data.statistic_id, ...fix.pending.msg });
+      fix.message = { kind: "success", text: this._t("fixDone") };
+      fix.pending = null;
+      fix.edit = null;
+      this._loadBackups();
+      await this._loadHours();
+      fix.message = { kind: "success", text: this._t("fixDone") };
+    } catch (err) {
+      fix.message = { kind: "error", text: this._fixError(err) };
+    }
+    fix.busy = false;
+    this._render();
+  }
+
+  _gapEnd(index) {
+    const hours = this._fix.data.hours;
+    for (let i = index; i < hours.length; i += 1) if (!hours[i].missing) return hours[i].start;
+    return this._dayRange().end;
+  }
+
+  _pendingText() {
+    const { msg, summary } = this._fix.pending;
+    const data = this._fix.data;
+    const time = (iso) => this._formatCell(iso);
+    const unit = data.unit ? ` ${data.unit}` : "";
+    if (msg.action === "replace") {
+      return this._t("planReplace")(time(summary.first), Number(msg.value).toLocaleString(this._lang()), unit, data.has_sum);
+    }
+    if (msg.action === "fill") return this._t("planFill")(summary.rows.length, time(summary.first), time(summary.last), data.has_sum);
+    return this._t("planDelete")(summary.removed, time(summary.first), time(summary.last));
+  }
+
+  _renderHours() {
+    const t = (k) => this._t(k);
+    const fix = this._fix;
+    const data = fix.data;
+    const num = (v) => (typeof v === "number" ? v.toLocaleString(this._lang(), { maximumFractionDigits: 3 }) : "");
+    const unit = data.unit ? ` (${esc(data.unit)})` : "";
+    const rows = data.hours
+      .map((h, i) => {
+        const shown = data.has_sum ? h.change : h.mean;
+        const editing = fix.edit === h.start;
+        let action;
+        if (h.missing) action = `<button class="text" data-fill="${i}" ${fix.busy ? "disabled" : ""}>${t("fillGap")}</button>`;
+        else if (editing)
+          action = `<span class="inline"><input id="fix-value" type="number" step="any" inputmode="decimal" aria-label="${t("newValue")}" value="${typeof shown === "number" ? Number(shown.toFixed(6)) : ""}">
+            <button class="secondary" id="fix-check" ${fix.busy ? "disabled" : ""}>${t("check")}</button></span>`;
+        else if (data.has_sum && shown === undefined) action = "";
+        else action = `<button class="text" data-edit="${esc(h.start)}" ${fix.busy ? "disabled" : ""}>${t("change")}</button>`;
+        return `<tr class="${h.missing ? "gap" : ""}">
+          <td>${esc(this._formatCell(h.start).slice(-5))}</td>
+          <td>${h.missing ? `<span class="muted">${t("missing")}</span>` : esc(num(shown))}</td>
+          ${data.has_sum ? `<td>${esc(num(h.state))}</td>` : ""}
+          <td class="act">${action}</td></tr>`;
+      })
+      .join("");
+    return `<section class="card">
+      <h3>${esc(data.name || data.statistic_id)}</h3>
+      <div class="table"><table class="hours">
+        <thead><tr><th>${t("time")}</th><th>${data.has_sum ? t("consumption") : t("value")}${unit}</th>${data.has_sum ? `<th>${t("reading")}${unit}</th>` : ""}<th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </section>`;
+  }
+
+  _renderFix() {
+    const t = (k) => this._t(k);
+    const fix = this._fix;
+    const stats = this._statistics || [];
+    const range = this._dayRange();
+    let html = `
+      <details class="card what">
+        <summary>${t("fixWhatTitle")}</summary>
+        <p>${t("fixWhatBody")}</p>
+      </details>
+      <section class="card">
+        <h2>${t("fixStep1")}</h2>
+        <div class="grid">
+          <label>${t("target")}
+            <input id="fix-target" list="fix-targets" value="${esc(fix.target)}" placeholder="sensor.…" autocomplete="off">
+            <datalist id="fix-targets">${stats.map((s) => `<option value="${esc(s.statistic_id)}">${esc(s.name || "")}</option>`).join("")}</datalist></label>
+          <label>${t("day")}<input id="fix-day" type="date" value="${esc(fix.day)}"></label>
+        </div>
+        <div class="actions"><button class="secondary" id="fix-show" ${fix.busy ? "disabled" : ""}>${t("show")}</button></div>
+      </section>`;
+    if (fix.data) html += this._renderHours();
+    if (fix.message) html += `<p class="message ${fix.message.kind}" role="status">${esc(fix.message.text)}</p>`;
+    if (fix.pending) {
+      html += `<p class="message info">${esc(this._pendingText())}</p>
+        <div class="actions">
+          <button class="secondary" id="fix-cancel" ${fix.busy ? "disabled" : ""}>${t("cancel")}</button>
+          <button class="primary" id="fix-apply" ${fix.busy ? "disabled" : ""}>${t("confirmFix")}</button>
+        </div>`;
+    }
+    if (fix.data) {
+      html += `<section class="card">
+        <h2>${t("fixStep2")}</h2>
+        <div class="grid">
+          <label>${t("from")}<input id="del-start" type="datetime-local" step="3600" value="${esc(fix.delStart || range.start)}"></label>
+          <label>${t("to")}<input id="del-end" type="datetime-local" step="3600" value="${esc(fix.delEnd || range.end)}"></label>
+        </div>
+        <p class="hint">${t("deleteHint")}</p>
+        <div class="actions"><button class="secondary" id="del-check" ${fix.busy ? "disabled" : ""}>${t("deleteButton")}</button></div>
+      </section>`;
+    }
+    return html + this._renderBackups();
+  }
+
+  _bindFix() {
+    const root = this.shadowRoot;
+    const fix = this._fix;
+    const on = (id, event, fn) => root.getElementById(id)?.addEventListener(event, fn);
+    on("fix-target", "change", (e) => {
+      fix.target = e.target.value;
+      this._persistFix();
+      if (fix.day) this._loadHours();
+    });
+    on("fix-day", "change", (e) => {
+      fix.day = e.target.value;
+      fix.delStart = null;
+      fix.delEnd = null;
+      this._persistFix();
+      this._loadHours();
+    });
+    on("fix-show", "click", () => this._loadHours());
+    root.querySelectorAll("[data-edit]").forEach((el) =>
+      el.addEventListener("click", () => {
+        fix.edit = el.dataset.edit;
+        fix.pending = null;
+        this._render();
+        root.getElementById("fix-value")?.focus();
+      })
+    );
+    on("fix-check", "click", () => {
+      const raw = root.getElementById("fix-value")?.value;
+      const value = raw === "" || raw === undefined ? null : Number(raw);
+      this._checkFix({ action: "replace", start: fix.edit, value });
+    });
+    on("fix-value", "keydown", (e) => {
+      if (e.key === "Enter") root.getElementById("fix-check")?.click();
+    });
+    root.querySelectorAll("[data-fill]").forEach((el) =>
+      el.addEventListener("click", () => {
+        const index = Number(el.dataset.fill);
+        fix.edit = null;
+        this._checkFix({ action: "fill", start: fix.data.hours[index].start, end: this._gapEnd(index) });
+      })
+    );
+    on("del-start", "change", (e) => (fix.delStart = e.target.value));
+    on("del-end", "change", (e) => (fix.delEnd = e.target.value));
+    on("del-check", "click", () => {
+      const range = this._dayRange();
+      this._checkFix({ action: "delete", start: fix.delStart || range.start, end: fix.delEnd || range.end });
+    });
+    on("fix-cancel", "click", () => {
+      fix.pending = null;
+      this._render();
+    });
+    on("fix-apply", "click", () => this._applyFix());
+  }
+
+  _persistFix() {
+    try {
+      localStorage.setItem(`${STORAGE_KEY}-fix`, JSON.stringify({ target: this._fix.target, day: this._fix.day }));
+    } catch (_err) {
+      /* only a convenience */
+    }
   }
 
   _render() {
@@ -1021,7 +1365,7 @@ class StatsPorterPanel extends HTMLElement {
     let body;
     if (s.tab === "export") body = this._renderExport();
     else if (s.tab === "import") body = this._renderImport();
-    else body = `<section class="card"><p class="muted">${this._t("soonFix")}</p></section>`;
+    else body = this._renderFix();
 
     this.shadowRoot.innerHTML = `
       <style>${STYLE}</style>
@@ -1053,7 +1397,7 @@ class StatsPorterPanel extends HTMLElement {
     root.querySelectorAll("[data-tab]").forEach((el) =>
       el.addEventListener("click", () => {
         this._state.tab = el.dataset.tab;
-        if (this._state.tab === "import" && this._backups === null) this._loadBackups();
+        if (this._state.tab !== "export" && this._backups === null) this._loadBackups();
         this._render();
       })
     );
@@ -1094,6 +1438,8 @@ class StatsPorterPanel extends HTMLElement {
     on("download", "click", () => this._run("download"));
     this._bindList();
     this._bindImport();
+    this._bindFix();
+    root.querySelectorAll("[data-undo]").forEach((el) => el.addEventListener("click", () => this._undo(el.dataset.undo)));
   }
 
   _bindList() {
@@ -1206,6 +1552,11 @@ const STYLE = `
   .backups li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
   .backups li + li { border-top: 1px solid var(--divider-color); }
   .backups small { word-break: break-all; }
+  .hours td.act { text-align: right; }
+  .hours tr.gap td { background: rgba(255, 152, 0, 0.08); }
+  .inline { display: inline-flex; gap: 6px; align-items: center; }
+  .inline input { width: 120px; min-height: 34px; padding: 4px 8px; }
+  .inline button { padding: 6px 12px; }
   @media (max-width: 600px) {
     .filters, .grid, .choices { grid-template-columns: 1fr; }
     .actions { flex-direction: column-reverse; }
